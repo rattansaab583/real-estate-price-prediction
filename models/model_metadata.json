@@ -1,5 +1,5 @@
 {
-  "best_model": "Log target - Random Forest",
+  "best_model": "Random Forest",
   "dataset_source": "KAGGLE_INDIA_PROPERTY_LISTINGS_2023",
   "dataset_label": "India-wide historical property listings",
   "source_name": "House Price by Juhi Bhojani (Kaggle)",
@@ -8,7 +8,15 @@
   "source_license": "Community Data License Agreement - Sharing - Version 1.0",
   "data_period": "Published in 2023; individual listing dates are not provided",
   "target_semantics": "Historical advertised asking price converted to INR",
-  "dataset_rows": 58686,
+  "dataset_rows": 58380,
+  "cleaning_limits": {
+    "min_price_per_sqft_inr": 1000,
+    "max_price_per_sqft_inr": 100000,
+    "min_area_per_bedroom": 150,
+    "max_area_per_bedroom": 2000,
+    "max_input_area": 5000,
+    "sparse_input_area_start": 3000
+  },
   "state_group_count": 24,
   "state_count": 21,
   "union_territory_count": 3,
@@ -23,19 +31,19 @@
         "Vijayawada",
         "Visakhapatnam"
       ],
-      "listings": 2489
+      "listings": 2463
     },
     "Assam": {
       "cities": [
         "Guwahati"
       ],
-      "listings": 710
+      "listings": 704
     },
     "Bihar": {
       "cities": [
         "Patna"
       ],
-      "listings": 699
+      "listings": 697
     },
     "Chandigarh": {
       "cities": [
@@ -47,19 +55,19 @@
       "cities": [
         "Raipur"
       ],
-      "listings": 467
+      "listings": 464
     },
     "Delhi": {
       "cities": [
         "New Delhi"
       ],
-      "listings": 2162
+      "listings": 2145
     },
     "Goa": {
       "cities": [
         "Goa"
       ],
-      "listings": 1047
+      "listings": 1031
     },
     "Gujarat": {
       "cities": [
@@ -69,7 +77,7 @@
         "Vadodara",
         "Vapi"
       ],
-      "listings": 6579
+      "listings": 6546
     },
     "Haryana": {
       "cities": [
@@ -78,7 +86,7 @@
         "Panchkula",
         "Sonipat"
       ],
-      "listings": 5682
+      "listings": 5650
     },
     "Himachal Pradesh": {
       "cities": [
@@ -101,7 +109,7 @@
         "Mysuru",
         "Udupi"
       ],
-      "listings": 3473
+      "listings": 3452
     },
     "Kerala": {
       "cities": [
@@ -112,7 +120,7 @@
         "Thiruvananthapuram",
         "Thrissur"
       ],
-      "listings": 1634
+      "listings": 1621
     },
     "Madhya Pradesh": {
       "cities": [
@@ -121,7 +129,7 @@
         "Indore",
         "Jabalpur"
       ],
-      "listings": 485
+      "listings": 479
     },
     "Maharashtra": {
       "cities": [
@@ -140,7 +148,7 @@
         "Solapur",
         "Thane"
       ],
-      "listings": 6757
+      "listings": 6730
     },
     "Odisha": {
       "cities": [
@@ -160,7 +168,7 @@
         "Mohali",
         "Zirakpur"
       ],
-      "listings": 2636
+      "listings": 2630
     },
     "Rajasthan": {
       "cities": [
@@ -169,7 +177,7 @@
         "Jodhpur",
         "Udaipur"
       ],
-      "listings": 3597
+      "listings": 3589
     },
     "Tamil Nadu": {
       "cities": [
@@ -178,13 +186,13 @@
         "Madurai",
         "Tiruchirappalli"
       ],
-      "listings": 3432
+      "listings": 3419
     },
     "Telangana": {
       "cities": [
         "Hyderabad"
       ],
-      "listings": 2485
+      "listings": 2468
     },
     "Uttar Pradesh": {
       "cities": [
@@ -198,14 +206,14 @@
         "Varanasi",
         "Vrindavan"
       ],
-      "listings": 6960
+      "listings": 6929
     },
     "Uttarakhand": {
       "cities": [
         "Dehradun",
         "Haridwar"
       ],
-      "listings": 1020
+      "listings": 1017
     },
     "West Bengal": {
       "cities": [
@@ -213,7 +221,7 @@
         "Kolkata",
         "Siliguri"
       ],
-      "listings": 3185
+      "listings": 3159
     }
   },
   "features": [
@@ -230,36 +238,38 @@
   "target_transform_comparison": {
     "baseline_best_model": "Random Forest",
     "baseline_validation": {
-      "r2": 0.6653690451011545,
-      "mae": 3108713.331598743,
-      "rmse": 8107410.771764954,
-      "median_percentage_error": 21.37692293371226
+      "r2": 0.7222128035156689,
+      "mae": 2915279.867531146,
+      "rmse": 6751748.881386463,
+      "median_percentage_error": 21.234510719797207
     },
     "log_target_best_model": "Log target - Random Forest",
     "log_target_validation": {
-      "r2": 0.7038069842161914,
-      "mae": 3007725.959426769,
-      "rmse": 7627575.728181131,
-      "median_percentage_error": 20.872801634617776
+      "r2": 0.697799042787992,
+      "mae": 2837025.8445417346,
+      "rmse": 7042195.648090062,
+      "median_percentage_error": 20.59918097197963
     },
-    "log_transform_kept": true
+    "log_transform_kept": false
   },
   "validation_metrics": {
-    "r2": 0.7038069842161914,
-    "mae": 3007725.959426769,
-    "rmse": 7627575.728181131,
-    "median_percentage_error": 20.872801634617776
+    "r2": 0.7222128035156689,
+    "mae": 2915279.867531146,
+    "rmse": 6751748.881386463,
+    "median_percentage_error": 21.234510719797207
   },
   "testing_metrics": {
-    "r2": 0.7290259994131185,
-    "mae": 2950487.6214971654,
-    "rmse": 7616488.802832311,
-    "median_percentage_error": 20.990230372238337
+    "r2": 0.7409945905082551,
+    "mae": 3005282.422813388,
+    "rmse": 7107012.633442738,
+    "median_percentage_error": 21.37834581691189
   },
   "limitations": [
     "Listings are historical asking prices, not verified completed-sale prices.",
     "The source has 81 city labels across 21 states and 3 union territories; it does not cover every Indian state or territory.",
     "Individual listing dates are not provided, so the data cannot establish current market prices or time-based accuracy.",
-    "Estimates are not a professional valuation, sale guarantee, or financial advice."
+    "Estimates are not a professional valuation, sale guarantee, or financial advice.",
+    "Property type is inferred from title text. About 98% of cleaned listings are Apartments, so property type has limited discriminative value.",
+    "The cleaned dataset limits areas to 100-5,000 sq. ft. for accepted estimates; 3,000 sq. ft. and above has sparse coverage."
   ]
 }

@@ -12,7 +12,12 @@ from utils.database import (
     list_predictions,
     save_prediction,
 )
-from utils.preprocessing import INDIA_LISTINGS_SOURCE, load_dataset
+from utils.preprocessing import (
+    INDIA_LISTINGS_SOURCE,
+    MAX_INPUT_AREA,
+    _property_type_from_title,
+    load_dataset,
+)
 
 
 VALID_PROPERTY = {
@@ -327,6 +332,31 @@ class RealEstateAppTests(unittest.TestCase):
             self.api_post(self.client, invalid).status_code,
             400,
         )
+
+    def test_cleaned_dataset_limits_and_property_title_classification(self):
+        dataset = load_dataset()
+        price_per_sqft = dataset["Price_INR"] / dataset["Area"]
+        area_per_bedroom = dataset["Area"] / dataset["Bedrooms"]
+        self.assertGreaterEqual(price_per_sqft.min(), 1000)
+        self.assertLessEqual(price_per_sqft.max(), 100000)
+        self.assertGreaterEqual(area_per_bedroom.min(), 150)
+        self.assertLessEqual(area_per_bedroom.max(), 2000)
+        self.assertEqual(_property_type_from_title("Luxury 3 BHK Villa"), "Villa")
+        self.assertEqual(_property_type_from_title("Premium 2 BHK Bungalow"), "Villa")
+        self.assertEqual(_property_type_from_title("Residential Plot for Sale"), "Plot")
+        self.assertEqual(_property_type_from_title("Independent House for Sale"), "Independent House")
+
+    def test_area_above_supported_maximum_is_rejected(self):
+        too_large = dict(VALID_PROPERTY, Area=MAX_INPUT_AREA + 1)
+        response = self.api_post(self.client, too_large)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Area", response.get_json()["error"])
+
+    def test_sparse_area_warning_is_returned(self):
+        sparse = dict(VALID_PROPERTY, Area=3000)
+        response = self.api_post(self.client, sparse)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["sparse_area_warning"])
 
 
 if __name__ == "__main__":

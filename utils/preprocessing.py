@@ -18,7 +18,12 @@ INDIA_RAW_DATASET_PATH = ROOT / "dataset" / "india_house_prices_source.csv"
 CITY_NAME = "Bengaluru"
 SYNTHETIC_SOURCE = "SYNTHETIC_DEVELOPMENT_SAMPLE"
 INDIA_LISTINGS_SOURCE = "KAGGLE_INDIA_PROPERTY_LISTINGS_2023"
-MAX_PRICE_PER_SQFT_INR = 500_000
+MAX_PRICE_PER_SQFT_INR = 100_000
+MIN_PRICE_PER_SQFT_INR = 1_000
+MIN_AREA_PER_BEDROOM = 150
+MAX_AREA_PER_BEDROOM = 2_000
+MAX_INPUT_AREA = 5_000
+SPARSE_INPUT_AREA_START = 3_000
 UNION_TERRITORIES = {"Chandigarh", "Delhi", "Puducherry"}
 SYNTHETIC_STATE_CITIES = {
     "Karnataka": "Bengaluru",
@@ -79,6 +84,35 @@ CATEGORICAL_FEATURES = ["State", "City", "Property_Type"]
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 TARGET = "Price_INR"
 CANONICAL_COLUMNS = ["State", "City", "Property_Type"] + NUMERIC_FEATURES + [TARGET, "Data_Source"]
+
+
+def clean_property_listings(frame):
+    """Remove implausible listing values using explicit, reviewable limits."""
+    cleaned = frame.copy()
+    required = set(CANONICAL_COLUMNS)
+    missing = required - set(cleaned.columns)
+    if missing:
+        raise ValueError(
+            f"Dataset is missing required columns: {', '.join(sorted(missing))}"
+        )
+    numeric = ["Area", "Bedrooms", "Bathrooms", "Balconies", TARGET]
+    for column in numeric:
+        cleaned[column] = pd.to_numeric(cleaned[column], errors="coerce")
+    cleaned = cleaned.dropna(subset=["State", "City", "Property_Type", "Area", "Bedrooms", TARGET])
+    price_per_sqft = cleaned[TARGET].div(cleaned["Area"])
+    area_per_bedroom = cleaned["Area"].div(cleaned["Bedrooms"])
+    cleaned = cleaned.loc[
+        cleaned["Area"].between(100, 100000)
+        & cleaned["Bedrooms"].between(1, 20)
+        & (cleaned["Bathrooms"].isna() | cleaned["Bathrooms"].between(1, 30))
+        & (cleaned["Balconies"].isna() | cleaned["Balconies"].between(0, 20))
+        & cleaned[TARGET].between(100_000, 5_000_000_000)
+        & price_per_sqft.between(MIN_PRICE_PER_SQFT_INR, MAX_PRICE_PER_SQFT_INR)
+        & area_per_bedroom.between(MIN_AREA_PER_BEDROOM, MAX_AREA_PER_BEDROOM)
+    ].copy()
+    cleaned = cleaned.drop_duplicates(subset=FEATURES + [TARGET])
+    cleaned["Bedrooms"] = cleaned["Bedrooms"].astype(int)
+    return cleaned
 
 
 def build_preprocessor():
@@ -165,9 +199,13 @@ def _property_type_from_title(value):
     title = str(value).lower()
     if "plot" in title or "land" in title:
         return "Plot"
-    if "villa" in title:
+    if "villa" in title or "bungalow" in title:
         return "Villa"
-    if "independent house" in title or "house for sale" in title:
+    if (
+        "independent house" in title
+        or "house for sale" in title
+        or "row house" in title
+    ):
         return "Independent House"
     if "penthouse" in title:
         return "Penthouse"
@@ -203,19 +241,7 @@ def normalize_india_dataset(raw_path=INDIA_RAW_DATASET_PATH, output_path=DATASET
             "Data_Source": INDIA_LISTINGS_SOURCE,
         }
     )
-    normalized = normalized.dropna(
-        subset=["State", "City", "Property_Type", "Area", "Bedrooms", "Price_INR"]
-    )
-    normalized = normalized.loc[
-        normalized["Area"].between(100, 100000)
-        & normalized["Bedrooms"].between(1, 20)
-        & (normalized["Bathrooms"].isna() | normalized["Bathrooms"].between(1, 30))
-        & (normalized["Balconies"].isna() | normalized["Balconies"].between(0, 20))
-        & normalized["Price_INR"].between(100_000, 5_000_000_000)
-        & normalized["Price_INR"].div(normalized["Area"]).le(MAX_PRICE_PER_SQFT_INR)
-    ].copy()
-    normalized = normalized.drop_duplicates(subset=FEATURES + [TARGET])
-    normalized["Bedrooms"] = normalized["Bedrooms"].astype(int)
+    normalized = clean_property_listings(normalized)
     if len(normalized) < 1000:
         raise ValueError("Too few usable India listings remain after data cleaning.")
 
@@ -330,7 +356,7 @@ def load_dataset(path: Path = DATASET_PATH) -> pd.DataFrame:
         raise FileNotFoundError(f"Dataset CSV is missing: {path}")
     frame = pd.read_csv(path)
     if set(CANONICAL_COLUMNS).issubset(frame.columns):
-        frame = frame.dropna(subset=[TARGET]).copy()
+        frame = clean_property_listings(frame)
         if len(frame) < 30:
             raise ValueError("Dataset must contain at least 30 rows with a target price.")
         return frame

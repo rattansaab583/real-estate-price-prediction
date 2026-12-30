@@ -29,6 +29,8 @@ from utils.preprocessing import (
     get_city_options,
     get_property_type_options,
     load_dataset,
+    MAX_INPUT_AREA,
+    SPARSE_INPUT_AREA_START,
 )
 
 
@@ -89,6 +91,8 @@ def create_app(test_config=None):
             "current_user": session.get("user"),
             "dataset_is_synthetic": metadata.get("dataset_source") == SYNTHETIC_SOURCE,
             "dataset_is_india_listings": metadata.get("dataset_source") == INDIA_LISTINGS_SOURCE,
+            "max_input_area": MAX_INPUT_AREA,
+            "sparse_input_area_start": SPARSE_INPUT_AREA_START,
         }
 
     @app.route("/login", methods=["GET", "POST"])
@@ -164,6 +168,7 @@ def create_app(test_config=None):
                     "price": price,
                     "price_per_sqft": price / features["Area"],
                     "features": features,
+                    "sparse_area_warning": features["Area"] >= SPARSE_INPUT_AREA_START,
                 }
             except InputValidationError as error:
                 flash(str(error), "error")
@@ -209,6 +214,7 @@ def create_app(test_config=None):
                 "predicted_price_inr": round(price, 2),
                 "price_per_sqft_inr": round(price / features["Area"], 2),
                 "property": features,
+                "sparse_area_warning": features["Area"] >= SPARSE_INPUT_AREA_START,
                 "disclaimer": (
                     "Synthetic demo output only; it is not based on real property prices or a market valuation."
                     if is_synthetic
@@ -268,4 +274,4 @@ def create_app(test_config=None):
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+    app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)

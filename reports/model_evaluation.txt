@@ -1,6 +1,6 @@
 REAL ESTATE PRICE PREDICTION - MODEL EVALUATION
 ==========================================================
-Dataset: KAGGLE_INDIA_PROPERTY_LISTINGS_2023 (58686 rows)
+Dataset: KAGGLE_INDIA_PROPERTY_LISTINGS_2023 (58380 rows)
 Source: House Price by Juhi Bhojani (Kaggle) | license: Community Data License Agreement - Sharing - Version 1.0
 Target: Historical advertised asking price converted to INR
 Split: 65% training / 15% validation / 20% held-out test; fixed random_state=42
@@ -12,21 +12,21 @@ Historic listing estimates are not current transaction prices or appraisals.
 
 Model                     Val R2  Train+Val   Test R2       Test MAE      Test RMSE
 ----------------------------------------------------------------------------------
-Linear Regression         0.3846     0.4270    0.4488 ₹   4,896,918 ₹  10,862,994
-Decision Tree             0.5755     0.8284    0.6336 ₹   3,509,263 ₹   8,857,214
-Random Forest             0.6654     0.8779    0.7254 ₹   3,042,288 ₹   7,667,276
-Gradient Boosting         0.6303     0.6582    0.6626 ₹   3,733,903 ₹   8,498,358
-Log target - Linear Regression -3638.6956   -15.4595    0.0648 ₹   3,775,334 ₹  14,149,819
-Log target - Decision Tree    0.6294     0.7621    0.6830 ₹   3,340,206 ₹   8,237,656
-Log target - Random Forest    0.7038     0.8387    0.7290 ₹   2,950,488 ₹   7,616,489
-Log target - Gradient Boosting    0.5446     0.4658    0.5094 ₹   3,635,872 ₹  10,248,640
+Linear Regression         0.6122     0.5737    0.6199 ₹   4,433,024 ₹   8,609,262
+Decision Tree             0.6556     0.8251    0.6697 ₹   3,387,086 ₹   8,025,905
+Random Forest             0.7222     0.8825    0.7410 ₹   3,005,282 ₹   7,107,013
+Gradient Boosting         0.6442     0.6687    0.6818 ₹   3,740,901 ₹   7,877,665
+Log target - Linear Regression -1142.8030  -422.7006   -2.2253 ₹   3,898,819 ₹  25,079,267
+Log target - Decision Tree    0.6864     0.8038    0.6793 ₹   3,267,216 ₹   7,908,335
+Log target - Random Forest    0.6978     0.8552    0.7596 ₹   2,915,122 ₹   6,846,521
+Log target - Gradient Boosting    0.5192     0.5126    0.5647 ₹   3,605,413 ₹   9,213,588
 
 Target-transform validation comparison
 Baseline best: Random Forest
-  R2=0.6654 MAE=INR 3,108,713 RMSE=INR 8,107,411 Median pct error=21.38%
+  R2=0.7222 MAE=INR 2,915,280 RMSE=INR 6,751,749 Median pct error=21.23%
 Log-target best: Log target - Random Forest
-  R2=0.7038 MAE=INR 3,007,726 RMSE=INR 7,627,576 Median pct error=20.87%
-Log transform kept: yes
+  R2=0.6978 MAE=INR 2,837,026 RMSE=INR 7,042,196 Median pct error=20.60%
+Log transform kept: no
 
-Selected model: Log target - Random Forest
+Selected model: Random Forest
 This historical listing dataset is not a source of current or verified sale prices.

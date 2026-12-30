@@ -24,6 +24,12 @@ from utils.preprocessing import (
     INDIA_LISTINGS_SOURCE,
     INDIA_SOURCE_LICENSE,
     INDIA_SOURCE_URL,
+    MAX_INPUT_AREA,
+    MIN_AREA_PER_BEDROOM,
+    MAX_AREA_PER_BEDROOM,
+    MIN_PRICE_PER_SQFT_INR,
+    MAX_PRICE_PER_SQFT_INR,
+    SPARSE_INPUT_AREA_START,
     UNION_TERRITORIES,
     SOURCE_LICENSE,
     SOURCE_MIRROR_URL,
@@ -166,6 +172,8 @@ def train_and_evaluate():
             "The source has 81 city labels across 21 states and 3 union territories; it does not cover every Indian state or territory.",
             "Individual listing dates are not provided, so the data cannot establish current market prices or time-based accuracy.",
             "Estimates are not a professional valuation, sale guarantee, or financial advice.",
+            "Property type is inferred from title text. About 98% of cleaned listings are Apartments, so property type has limited discriminative value.",
+            "The cleaned dataset limits areas to 100-5,000 sq. ft. for accepted estimates; 3,000 sq. ft. and above has sparse coverage.",
         ]
     else:
         limitations = [
@@ -215,6 +223,14 @@ def train_and_evaluate():
             else "Source prices in ₹ lakh converted to INR"
         ),
         "dataset_rows": int(len(data)),
+        "cleaning_limits": {
+            "min_price_per_sqft_inr": MIN_PRICE_PER_SQFT_INR,
+            "max_price_per_sqft_inr": MAX_PRICE_PER_SQFT_INR,
+            "min_area_per_bedroom": MIN_AREA_PER_BEDROOM,
+            "max_area_per_bedroom": MAX_AREA_PER_BEDROOM,
+            "max_input_area": MAX_INPUT_AREA,
+            "sparse_input_area_start": SPARSE_INPUT_AREA_START,
+        },
         "state_group_count": int(data["State"].nunique()),
         "state_count": int(data.loc[~data["State"].isin(UNION_TERRITORIES), "State"].nunique()),
         "union_territory_count": int(

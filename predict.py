@@ -10,6 +10,9 @@ from joblib import load
 from utils.preprocessing import (
     DATASET_PATH,
     FEATURES,
+    MAX_INPUT_AREA,
+    MIN_AREA_PER_BEDROOM,
+    SPARSE_INPUT_AREA_START,
     get_city_options,
     get_property_type_options,
     load_dataset,
@@ -20,12 +23,11 @@ ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "best_model.pkl"
 METADATA_PATH = ROOT / "models" / "model_metadata.json"
 LIMITS = {
-    "Area": (100, 100000),
+    "Area": (100, MAX_INPUT_AREA),
     "Bedrooms": (1, 20),
     "Bathrooms": (1, 30),
     "Balconies": (0, 20),
 }
-MIN_AREA_PER_BEDROOM = 150
 
 
 class InputValidationError(ValueError):

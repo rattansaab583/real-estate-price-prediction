@@ -338,7 +338,7 @@ Login and registration are implemented in `app.py`, `utils/database.py`, and `te
 - `/logout` clears the session and redirects to login.
 - Normal app routes require a session; `/login`, `/register`, and static assets are public.
 
-**Deployment limitations:** Set `SECRET_KEY` explicitly in shared environments. The development server binds to `0.0.0.0`; use a production WSGI server and production session controls before public deployment.
+**Deployment limitations:** Set `SECRET_KEY` explicitly in shared environments. The development server binds to `127.0.0.1`; use a production WSGI server and production session controls before public deployment.
 
 ## 12. Modules and Functionalities
 
