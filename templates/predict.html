@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Price estimator{% endblock %}
+{% block breadcrumb %}Price estimator{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> NEW ESTIMATE</div><h1>Property price <span>estimate</span></h1><p>Enter the location and basic property details to compare with the model's training data.</p></div></section>
+<div class="notice-banner"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><div><strong>{% if dataset_is_synthetic %}Synthetic development data{% elif dataset_is_india_listings %}Historical advertised listings{% else %}Historical Bengaluru listings{% endif %}</strong><span>{% if dataset_is_synthetic %}The output is synthetic and not a market estimate.{% elif dataset_is_india_listings %}This model estimates historical listing prices, not today's verified sale price. Coverage is limited to the states and cities shown below.{% else %}The source is from 2018 and is not current transaction data.{% endif %}</span></div></div>
+{% if result %}
+<section class="result-card" aria-live="polite">
+  <div class="result-top"><div><span class="result-label"><i class="bi bi-check2-circle" aria-hidden="true"></i> ESTIMATE SAVED &middot; #{{ result.id }}</span><h2>Model estimate</h2></div><span class="estimate-tag">ASKING PRICE</span></div>
+  <div class="result-price">{{ result.price|inr }}</div><div class="result-rate">{{ result.price_per_sqft|inr }} <span>per sq. ft.</span></div>
+  <div class="result-rule"></div>
+  <div class="result-details"><div><small>STATE / UT</small><strong>{{ result.features.State }}</strong></div><div><small>CITY</small><strong>{{ result.features.City }}</strong></div><div><small>PROPERTY TYPE</small><strong>{{ result.features.Property_Type }}</strong></div><div><small>AREA &amp; BHK</small><strong>{{ "{:,}".format(result.features.Area) }} sq. ft. &middot; {{ result.features.Bedrooms }} BHK</strong></div></div>
+  <p class="result-disclaimer"><i class="bi bi-info-circle" aria-hidden="true"></i> {% if dataset_is_synthetic %}Synthetic demo output only; not a market estimate.{% elif dataset_is_india_listings %}A model estimate based on historical advertised listings. It is not a live or verified transaction price; actual sale values may differ materially.{% else %}This estimate is based on older asking-price listings and is not a verified transaction price.{% endif %}</p>
+  <a class="btn btn-outline-custom" href="{{ url_for('prediction_detail', prediction_id=result.id) }}">View saved record <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+</section>
+{% endif %}
+<form class="panel property-form" method="post" action="{{ url_for('predict') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-section-title"><span class="form-step">01</span><div><h2>Location</h2><p>Choose a supported state or union territory and city.</p></div></div>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="State">State / union territory</label><select class="form-select" name="State" id="State" required><option value="" disabled {% if not form_data.get('State') %}selected{% endif %}>Select state or union territory</option>{% for state in cities_by_state|sort %}<option value="{{ state }}" {% if form_data.get('State') == state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="City">City</label><select class="form-select" name="City" id="City" required><option value="">Select a state first</option>{% for state, cities in cities_by_state.items() %}<optgroup label="{{ state }}" data-state="{{ state }}">{% for city in cities %}<option value="{{ city }}" {% if form_data.get('State') == state and form_data.get('City') == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</optgroup>{% endfor %}</select><div class="form-text">{% if dataset_is_india_listings %}{{ model_metadata.state_count }} states and {{ model_metadata.union_territory_count }} union territories represented; only listed cities are available.{% else %}Options are limited to the loaded dataset.{% endif %}</div></div>
+    <div class="col-md-6"><label class="form-label" for="Property_Type">Property type</label><select class="form-select" name="Property_Type" id="Property_Type" required><option value="">Select property type</option>{% for item in property_types %}<option value="{{ item }}" {% if form_data.get('Property_Type') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="Area">Area <span>(sq. ft.)</span></label><div class="input-group"><input class="form-control" type="number" min="100" max="100000" step="1" name="Area" id="Area" value="{{ form_data.get('Area', '') }}" placeholder="e.g. 1200" required><span class="input-group-text">sq. ft.</span></div></div>
+  </div>
+  <div class="form-section-title form-section-spaced"><span class="form-step">02</span><div><h2>Property details</h2><p>Use the values shown in the listing where possible.</p></div></div>
+  <div class="row g-3">
+    {% for field, label, minval, maxval in [('Bedrooms', 'Bedrooms', 1, 20), ('Bathrooms', 'Bathrooms', 1, 30), ('Balconies', 'Balconies', 0, 20)] %}
+    <div class="col-6 col-md-4"><label class="form-label" for="{{ field }}">{{ label }}</label><input class="form-control" type="number" min="{{ minval }}" max="{{ maxval }}" step="1" name="{{ field }}" id="{{ field }}" value="{{ form_data.get(field, '') }}" required></div>
+    {% endfor %}
+  </div>
+  <div class="form-actions"><span><i class="bi bi-database-check" aria-hidden="true"></i> Estimate and inputs are saved locally.</span><button class="btn btn-primary-custom" type="submit"><i class="bi bi-calculator" aria-hidden="true"></i> Calculate estimate</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,265 @@
+{
+  "best_model": "Log target - Random Forest",
+  "dataset_source": "KAGGLE_INDIA_PROPERTY_LISTINGS_2023",
+  "dataset_label": "India-wide historical property listings",
+  "source_name": "House Price by Juhi Bhojani (Kaggle)",
+  "source_url": "https://www.kaggle.com/datasets/juhibhojani/house-price",
+  "source_mirror_url": null,
+  "source_license": "Community Data License Agreement - Sharing - Version 1.0",
+  "data_period": "Published in 2023; individual listing dates are not provided",
+  "target_semantics": "Historical advertised asking price converted to INR",
+  "dataset_rows": 58686,
+  "state_group_count": 24,
+  "state_count": 21,
+  "union_territory_count": 3,
+  "city_count": 81,
+  "state_coverage": {
+    "Andhra Pradesh": {
+      "cities": [
+        "Guntur",
+        "Nellore",
+        "Rajahmundry",
+        "Tirupati",
+        "Vijayawada",
+        "Visakhapatnam"
+      ],
+      "listings": 2489
+    },
+    "Assam": {
+      "cities": [
+        "Guwahati"
+      ],
+      "listings": 710
+    },
+    "Bihar": {
+      "cities": [
+        "Patna"
+      ],
+      "listings": 699
+    },
+    "Chandigarh": {
+      "cities": [
+        "Chandigarh"
+      ],
+      "listings": 1129
+    },
+    "Chhattisgarh": {
+      "cities": [
+        "Raipur"
+      ],
+      "listings": 467
+    },
+    "Delhi": {
+      "cities": [
+        "New Delhi"
+      ],
+      "listings": 2162
+    },
+    "Goa": {
+      "cities": [
+        "Goa"
+      ],
+      "listings": 1047
+    },
+    "Gujarat": {
+      "cities": [
+        "Ahmedabad",
+        "Navsari",
+        "Surat",
+        "Vadodara",
+        "Vapi"
+      ],
+      "listings": 6579
+    },
+    "Haryana": {
+      "cities": [
+        "Faridabad",
+        "Gurgaon",
+        "Panchkula",
+        "Sonipat"
+      ],
+      "listings": 5682
+    },
+    "Himachal Pradesh": {
+      "cities": [
+        "Shimla"
+      ],
+      "listings": 57
+    },
+    "Jharkhand": {
+      "cities": [
+        "Jamshedpur",
+        "Ranchi"
+      ],
+      "listings": 1589
+    },
+    "Karnataka": {
+      "cities": [
+        "Belagavi",
+        "Bengaluru",
+        "Mangaluru",
+        "Mysuru",
+        "Udupi"
+      ],
+      "listings": 3473
+    },
+    "Kerala": {
+      "cities": [
+        "Ernakulam",
+        "Kochi",
+        "Kozhikode",
+        "Palakkad",
+        "Thiruvananthapuram",
+        "Thrissur"
+      ],
+      "listings": 1634
+    },
+    "Madhya Pradesh": {
+      "cities": [
+        "Bhopal",
+        "Gwalior",
+        "Indore",
+        "Jabalpur"
+      ],
+      "listings": 485
+    },
+    "Maharashtra": {
+      "cities": [
+        "Ahmadnagar",
+        "Aurangabad",
+        "Badlapur",
+        "Bhiwandi",
+        "Kalyan",
+        "Mumbai",
+        "Nagpur",
+        "Nashik",
+        "Navi Mumbai",
+        "Palghar",
+        "Pune",
+        "Satara",
+        "Solapur",
+        "Thane"
+      ],
+      "listings": 6757
+    },
+    "Odisha": {
+      "cities": [
+        "Bhubaneswar"
+      ],
+      "listings": 383
+    },
+    "Puducherry": {
+      "cities": [
+        "Puducherry"
+      ],
+      "listings": 29
+    },
+    "Punjab": {
+      "cities": [
+        "Ludhiana",
+        "Mohali",
+        "Zirakpur"
+      ],
+      "listings": 2636
+    },
+    "Rajasthan": {
+      "cities": [
+        "Bhiwadi",
+        "Jaipur",
+        "Jodhpur",
+        "Udaipur"
+      ],
+      "listings": 3597
+    },
+    "Tamil Nadu": {
+      "cities": [
+        "Chennai",
+        "Coimbatore",
+        "Madurai",
+        "Tiruchirappalli"
+      ],
+      "listings": 3432
+    },
+    "Telangana": {
+      "cities": [
+        "Hyderabad"
+      ],
+      "listings": 2485
+    },
+    "Uttar Pradesh": {
+      "cities": [
+        "Agra",
+        "Ghaziabad",
+        "Greater Noida",
+        "Kanpur",
+        "Lucknow",
+        "Noida",
+        "Prayagraj",
+        "Varanasi",
+        "Vrindavan"
+      ],
+      "listings": 6960
+    },
+    "Uttarakhand": {
+      "cities": [
+        "Dehradun",
+        "Haridwar"
+      ],
+      "listings": 1020
+    },
+    "West Bengal": {
+      "cities": [
+        "Durgapur",
+        "Kolkata",
+        "Siliguri"
+      ],
+      "listings": 3185
+    }
+  },
+  "features": [
+    "Area",
+    "Bedrooms",
+    "Bathrooms",
+    "Balconies",
+    "State",
+    "City",
+    "Property_Type"
+  ],
+  "target": "Price_INR",
+  "selection_metric": "validation R2, MAE, RMSE, and median percentage error",
+  "target_transform_comparison": {
+    "baseline_best_model": "Random Forest",
+    "baseline_validation": {
+      "r2": 0.6653690451011545,
+      "mae": 3108713.331598743,
+      "rmse": 8107410.771764954,
+      "median_percentage_error": 21.37692293371226
+    },
+    "log_target_best_model": "Log target - Random Forest",
+    "log_target_validation": {
+      "r2": 0.7038069842161914,
+      "mae": 3007725.959426769,
+      "rmse": 7627575.728181131,
+      "median_percentage_error": 20.872801634617776
+    },
+    "log_transform_kept": true
+  },
+  "validation_metrics": {
+    "r2": 0.7038069842161914,
+    "mae": 3007725.959426769,
+    "rmse": 7627575.728181131,
+    "median_percentage_error": 20.872801634617776
+  },
+  "testing_metrics": {
+    "r2": 0.7290259994131185,
+    "mae": 2950487.6214971654,
+    "rmse": 7616488.802832311,
+    "median_percentage_error": 20.990230372238337
+  },
+  "limitations": [
+    "Listings are historical asking prices, not verified completed-sale prices.",
+    "The source has 81 city labels across 21 states and 3 union territories; it does not cover every Indian state or territory.",
+    "Individual listing dates are not provided, so the data cannot establish current market prices or time-based accuracy.",
+    "Estimates are not a professional valuation, sale guarantee, or financial advice."
+  ]
+}

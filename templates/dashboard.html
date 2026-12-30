@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block breadcrumb %}Overview{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-line"></span> PROPERTY DATA</div>
+    <h1>{{ 'Dataset' if dataset_is_india_listings else 'Workspace' }} <span>overview</span></h1>
+    <p>{% if dataset_is_synthetic %}Generated development records for testing the application.{% elif dataset_is_india_listings %}Historical advertised listings across the cities represented in the source data.{% else %}Historical Bengaluru listings and saved property estimates.{% endif %}</p>
+  </div>
+  <a href="{{ url_for('predict') }}" class="btn btn-primary-custom"><i class="bi bi-plus-lg" aria-hidden="true"></i> New estimate</a>
+</section>
+<div class="notice-banner"><i class="bi bi-info-circle" aria-hidden="true"></i><div><strong>{% if dataset_is_synthetic %}Synthetic development data{% elif dataset_is_india_listings %}Historical asking-price listings{% else %}Historical Bengaluru listings{% endif %}</strong><span>{% if dataset_is_synthetic %}These sample figures are synthetic and do not represent verified market prices.{% elif dataset_is_india_listings %}Published in 2023; {{ model_metadata.city_count }} cities across {{ model_metadata.state_count }} states and {{ model_metadata.union_territory_count }} union territories. Listing dates and completed-sale prices are not supplied.{% else %}Published in 2018; not current or verified sale transactions.{% endif %}</span></div><a href="{{ url_for('about') }}">Data notes <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+<section class="stats-grid" aria-label="Dataset summary">
+  <article class="stat-card"><div class="stat-top"><span>Listings loaded</span><i class="bi bi-houses" aria-hidden="true"></i></div><div class="stat-value">{{ "{:,}".format(stats.property_count) }}</div><div class="stat-note">Cleaned records available to the model</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Mean asking price</span><i class="bi bi-currency-rupee" aria-hidden="true"></i></div><div class="stat-value">{{ stats.average_price|inr }}</div><div class="stat-note">Source listing target; not a sale-price benchmark</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Mean price per sq. ft.</span><i class="bi bi-aspect-ratio" aria-hidden="true"></i></div><div class="stat-value">{{ stats.average_rate|inr }}</div><div class="stat-note">Derived from cleaned sample records</div></article>
+  <article class="stat-card"><div class="stat-top"><span>Saved estimates</span><i class="bi bi-calculator" aria-hidden="true"></i></div><div class="stat-value">{{ "{:,}".format(stats.prediction_count) }}</div><div class="stat-note">Stored in this local application</div></article>
+</section>
+<section class="chart-grid">
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><h2>Asking-price distribution</h2><p>Cleaned listings grouped by price band</p></div><span class="panel-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span></div>
+    <div class="chart-wrap"><canvas data-chart="distribution" data-values='{{ charts.distribution|tojson|forceescape }}' aria-label="Property listing price distribution"></canvas></div>
+  </article>
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><h2>Highest average city prices</h2><p>Mean asking price for cities in the dataset</p></div><span class="panel-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span></div>
+    <div class="chart-wrap"><canvas data-chart="locations" data-values='{{ charts.locations|tojson|forceescape }}' aria-label="Cities ranked by mean asking price"></canvas></div>
+  </article>
+</section>
+<section class="panel recent-panel">
+  <div class="panel-heading"><div><h2>Recent estimates</h2><p>Latest saved model outputs</p></div><a class="text-link" href="{{ url_for('history') }}">Open history <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+  {% if recent %}
+  <div class="table-responsive"><table class="table data-table align-middle"><thead><tr><th>PROPERTY</th><th>TYPE</th><th>AREA</th><th>ESTIMATED ASKING PRICE</th><th>CREATED</th><th></th></tr></thead><tbody>
+  {% for item in recent %}<tr><td><strong>{{ item.features.City }}</strong><small>{{ item.features.State }}</small>{% if item.model_source == 'SYNTHETIC_DEVELOPMENT_SAMPLE' %}<small>Synthetic demo estimate</small>{% elif item.model_source == 'UNKNOWN' %}<small>Earlier estimate &middot; source not recorded</small>{% endif %}{% if item.legacy %}<small>Earlier feature format</small>{% endif %}</td><td>{{ item.features.Property_Type }}</td><td>{{ "{:,}".format(item.features.Area) }} sq. ft.</td><td class="price-cell">{{ item.predicted_price|inr }}</td><td>{{ item.created_at[:16].replace('T', ' ') }}</td><td><a class="icon-link" href="{{ url_for('prediction_detail', prediction_id=item.id) }}" aria-label="View estimate"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><i class="bi bi-clipboard-data" aria-hidden="true"></i><strong>No estimates saved</strong><span>Your model outputs will appear here.</span><a href="{{ url_for('predict') }}" class="btn btn-outline-custom">Create an estimate</a></div>{% endif %}
+</section>
+{% endblock %}

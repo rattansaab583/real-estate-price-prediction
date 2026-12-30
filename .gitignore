@@ -1,0 +1,6 @@
+database.db
+__pycache__/
+.env
+venv/
+models/best_model.pkl
+dataset/india_house_prices_source.csv
