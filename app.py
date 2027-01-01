@@ -10,7 +10,12 @@ from flask import Flask, flash, jsonify, redirect, render_template, request, ses
 from flask_wtf.csrf import CSRFProtect, validate_csrf
 from wtforms import ValidationError
 
-from predict import InputValidationError, load_metadata, predict_price
+from predict import (
+    InputValidationError,
+    load_metadata,
+    predict_price,
+    property_type_coverage_warning,
+)
 from utils.database import (
     authenticate_user,
     chart_data,
@@ -27,6 +32,7 @@ from utils.preprocessing import (
     INDIA_LISTINGS_SOURCE,
     SYNTHETIC_SOURCE,
     get_city_options,
+    get_property_type_locations,
     get_property_type_options,
     load_dataset,
     MAX_INPUT_AREA,
@@ -67,6 +73,9 @@ def create_app(test_config=None):
     dataset = load_dataset(Path(app.config["DATASET"]))
     app.config["CITIES_BY_STATE"] = get_city_options(dataset)
     app.config["PROPERTY_TYPES"] = get_property_type_options(dataset)
+    app.config["PROPERTY_TYPE_LOCATIONS"] = get_property_type_locations(dataset)
+    app.config["FURNISHING_OPTIONS"] = sorted(dataset["Furnishing"].unique())
+    app.config["TRANSACTION_OPTIONS"] = sorted(dataset["Transaction"].unique())
     initialize_database(app.config["DATABASE"], app.config["DATASET"])
     app.jinja_env.filters["inr"] = lambda value: f"₹{float(value or 0):,.0f}"
 
@@ -87,10 +96,21 @@ def create_app(test_config=None):
         return {
             "cities_by_state": app.config["CITIES_BY_STATE"],
             "property_types": app.config["PROPERTY_TYPES"],
+            "property_type_locations": app.config["PROPERTY_TYPE_LOCATIONS"],
+            "furnishing_options": app.config["FURNISHING_OPTIONS"],
+            "transaction_options": app.config["TRANSACTION_OPTIONS"],
             "model_metadata": metadata,
             "current_user": session.get("user"),
-            "dataset_is_synthetic": metadata.get("dataset_source") == SYNTHETIC_SOURCE,
-            "dataset_is_india_listings": metadata.get("dataset_source") == INDIA_LISTINGS_SOURCE,
+            "dataset_is_synthetic": metadata.get(
+                "is_synthetic", metadata.get("dataset_source") == SYNTHETIC_SOURCE
+            ),
+            "dataset_is_india_listings": metadata.get(
+                "contains_india_listings",
+                metadata.get("dataset_source") == INDIA_LISTINGS_SOURCE,
+            ),
+            "dataset_is_99acres_listings": metadata.get(
+                "contains_99acres_listings", False
+            ),
             "max_input_area": MAX_INPUT_AREA,
             "sparse_input_area_start": SPARSE_INPUT_AREA_START,
         }
@@ -156,6 +176,7 @@ def create_app(test_config=None):
         if request.method == "POST":
             try:
                 price, features = predict_price(form_data)
+                coverage_warning = property_type_coverage_warning(features)
                 prediction_id = save_prediction(
                     app.config["DATABASE"],
                     session["user"]["id"],
@@ -169,6 +190,7 @@ def create_app(test_config=None):
                     "price_per_sqft": price / features["Area"],
                     "features": features,
                     "sparse_area_warning": features["Area"] >= SPARSE_INPUT_AREA_START,
+                    "coverage_warning": coverage_warning,
                 }
             except InputValidationError as error:
                 flash(str(error), "error")
@@ -206,8 +228,24 @@ def create_app(test_config=None):
             price,
             metadata.get("dataset_source", "UNKNOWN"),
         )
-        is_synthetic = metadata.get("dataset_source") == SYNTHETIC_SOURCE
-        is_india_listings = metadata.get("dataset_source") == INDIA_LISTINGS_SOURCE
+        is_synthetic = metadata.get(
+            "is_synthetic", metadata.get("dataset_source") == SYNTHETIC_SOURCE
+        )
+        is_india_listings = metadata.get(
+            "contains_india_listings",
+            metadata.get("dataset_source") == INDIA_LISTINGS_SOURCE,
+        )
+        is_99acres_listings = metadata.get("contains_99acres_listings", False)
+        coverage_warning = property_type_coverage_warning(features)
+        disclaimer = (
+            "Synthetic demo output only; it is not based on real property prices or a market valuation."
+            if is_synthetic
+            else "Estimate based on historical 2023 advertised listings; it may not reflect current prices and is not a verified transaction price."
+            if is_india_listings or is_99acres_listings
+            else "Estimate only; not a guaranteed market price or professional valuation."
+        )
+        if coverage_warning:
+            disclaimer = f"{disclaimer} {coverage_warning}"
         return jsonify(
             {
                 "id": prediction_id,
@@ -215,13 +253,9 @@ def create_app(test_config=None):
                 "price_per_sqft_inr": round(price / features["Area"], 2),
                 "property": features,
                 "sparse_area_warning": features["Area"] >= SPARSE_INPUT_AREA_START,
-                "disclaimer": (
-                    "Synthetic demo output only; it is not based on real property prices or a market valuation."
-                    if is_synthetic
-                    else "Estimate based on historical advertised listings; not a live or verified transaction price."
-                    if is_india_listings
-                    else "Estimate only; not a guaranteed market price or professional valuation."
-                ),
+                "is_extrapolated": coverage_warning is not None,
+                "coverage_warning": coverage_warning,
+                "disclaimer": disclaimer,
             }
         )
 
@@ -274,4 +308,9 @@ def create_app(test_config=None):
 
 if __name__ == "__main__":
     app = create_app()
-    app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=False,
+        use_reloader=False,
+    )
